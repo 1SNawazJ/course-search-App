@@ -17,7 +17,7 @@ A Spring Boot application that provides course search functionality using Elasti
 - Java 17
 - Spring Boot 3.2.0
 - Spring Data Elasticsearch
-- Elasticsearch 8.11.0
+- Elasticsearch 8.8.0 (in Docker)
 - Docker & Docker Compose
 - Maven
 - Lombok
@@ -25,21 +25,20 @@ A Spring Boot application that provides course search functionality using Elasti
 ## 📁 Project Structure
 
 ```
-course-search/
+course-search-App/
 ├── src/
-│   ├── main/
-│   │   ├── java/com/example/coursesearch/
-│   │   │   ├── CourseSearchApplication.java
-│   │   │   ├── config/
-│   │   │   ├── controller/
-│   │   │   ├── document/
-│   │   │   ├── dto/
-│   │   │   ├── repository/
-│   │   │   └── service/
-│   │   └── resources/
-│   │       ├── application.yml
-│   │       └── sample-courses.json
-│   └── test/
+│   └── main/
+│       ├── java/com/example/coursesearch/
+│       │   ├── CourseSearchApplication.java
+│       │   ├── config/
+│       │   ├── controller/
+│       │   ├── document/
+│       │   ├── dto/
+│       │   ├── repository/
+│       │   └── service/
+│       └── resources/
+│           ├── application.yml
+│           └── sample-courses.json
 ├── docker-compose.yml
 ├── pom.xml
 └── README.md
@@ -57,8 +56,8 @@ course-search/
 ### 2. Clone the Repository
 
 ```bash
-git clone https://github.com/yourusername/course-search.git
-cd course-search
+git clone https://github.com/1SNawazJ/course-search-App.git
+cd course-search-App
 ```
 
 ### 3. Start Elasticsearch
@@ -67,7 +66,7 @@ cd course-search
 docker-compose up -d
 ```
 
-Verify it's running:
+Wait until it answers before you start the app, because the app loads the sample courses when it starts:
 
 ```bash
 curl http://localhost:9200
@@ -78,15 +77,6 @@ curl http://localhost:9200
 ```bash
 mvn clean package
 mvn spring-boot:run
-```
-
-### 🐞 Note
-
-If you face issues during testing or search fails randomly, try restarting:
-
-```bash
-Ctrl+C to stop the app
-mvn clean spring-boot:run
 ```
 
 ### 5. Verify Health
@@ -135,7 +125,7 @@ curl "http://localhost:8080/api/search/suggest?q=phy"
 
 ## 🗃️ Sample Data
 
-Includes 50+ courses in `src/main/resources/sample-courses.json` with:
+50 courses in `src/main/resources/sample-courses.json` with:
 
 - Various categories (Math, Science, Art, etc.)
 - Types: COURSE, CLUB, ONE_TIME
@@ -143,16 +133,17 @@ Includes 50+ courses in `src/main/resources/sample-courses.json` with:
 
 ---
 
-## 🧪 Development & Testing
+## 🧪 Tests
 
-```bash
-mvn test
-```
+There are no automated tests yet.
 
 ## 🧼 Reload Data
 
+The sample courses load only when the index is empty. To load them again, delete the stored data and start over:
+
 ```bash
-curl -X POST http://localhost:8080/api/reload-data
+docker-compose down -v
+docker-compose up -d
 ```
 
 ## 🧠 Design Notes
@@ -160,7 +151,7 @@ curl -X POST http://localhost:8080/api/reload-data
 - Uses **Spring Data Elasticsearch** repositories
 - Filters use `filter` context (not `must`) for performance
 - Title is boosted (`^2.0`) in full-text match
-- Fuzzy matching supports typos like `dinors` → “Dinosaurs 101”
+- Fuzzy matching (`AUTO`) forgives small typos: `chemstry` still finds “Chemistry Lab Adventures”
 - Autocomplete via wildcard prefix
 
 ## 📊 Elasticsearch Admin
